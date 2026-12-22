@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kora News | أخبار الرياضة وترددات القنوات</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root { --primary: #0f172a; --accent: #10b981; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+        header { background: var(--primary); color: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .logo { font-size: 1.6rem; font-weight: 800; color: var(--accent); letter-spacing: 1px; }
+        .logo span { color: white; }
+        nav a { color: #cbd5e1; text-decoration: none; margin-right: 1.5rem; font-weight: 600; transition: 0.3s; }
+        nav a:hover { color: var(--accent); }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .section-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; border-right: 5px solid var(--accent); padding-right: 10px; color: var(--primary); }
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+        .news-card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.3s; }
+        .news-card:hover { transform: translateY(-5px); }
+        .news-img { width: 100%; height: 200px; object-fit: cover; }
+        .news-content { padding: 1.2rem; }
+        .badge { background: var(--accent); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+        .news-title { font-size: 1.15rem; font-weight: 700; margin: 0.8rem 0; color: var(--primary); }
+        .news-summary { font-size: 0.95rem; color: #64748b; }
+        .news-date { display: block; margin-top: 1rem; font-size: 0.8rem; color: #94a3b8; }
+        .freq-box { background: var(--card); padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow-x: auto; }
+        .search-input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 1rem; font-size: 1rem; }
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: var(--primary); color: white; }
+        tr:hover { background-color: #f1f5f9; }
+        footer { background: var(--primary); color: #94a3b8; text-align: center; padding: 2rem; margin-top: 4rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">KORA <span>NEWS</span></div>
+    <nav>
+        <a href="#news">أحدث الأخبار</a>
+        <a href="#frequencies">ترددات القنوات</a>
+    </nav>
+</header>
+
+<div class="container">
+    <section id="news">
+        <h2 class="section-title">أحدث الأخبار الرياضية</h2>
+        <div class="news-grid" id="news-container"></div>
+    </section>
+
+    <section id="frequencies">
+        <h2 class="section-title">دليل ترددات القنوات الرياضية</h2>
+        <div class="freq-box">
+            <input type="text" id="freqSearch" class="search-input" placeholder="ابحث عن اسم القناة أو القمر الصناعي..." onkeyup="filterTable()">
+            <table id="freqTable">
+                <thead>
+                    <tr>
+                        <th>اسم القناة</th>
+                        <th>القمر الصناعي</th>
+                        <th>التردد</th>
+                        <th>الاستقطاب</th>
+                        <th>معدل الترميز</th>
+                    </tr>
+                </thead>
+                <tbody id="freq-container"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<footer>
+    <p>جميع الحقوق محفوظة لموقع Kora News © 2026 | يدار بواسطة الذكاء الاصطناعي</p>
+</footer>
+
+<script>
+    async function loadSiteData() {
+        try {
+            const response = await fetch('data.json');
+            const data = await response.json();
+            
+            const newsContainer = document.getElementById('news-container');
+            newsContainer.innerHTML = data.news.map(item => `
+                <article class="news-card">
+                    <img src="${item.image}" alt="${item.title}" class="news-img">
+                    <div class="news-content">
+                        <span class="badge">${item.category}</span>
+                        <h3 class="news-title">${item.title}</h3>
+                        <p class="news-summary">${item.summary}</p>
+                        <span class="news-date">تاريخ النشر: ${item.date}</span>
+                    </div>
+                </article>
+            `).join('');
+
+            const freqContainer = document.getElementById('freq-container');
+            freqContainer.innerHTML = data.frequencies.map(f => `
+                <tr>
+                    <td><strong>${f.channel}</strong></td>
+                    <td>${f.satellite}</td>
+                    <td>${f.freq}</td>
+                    <td>${f.pol}</td>
+                    <td>${f.rate}</td>
+                </tr>
+            `).join('');
+        } catch (error) {
+            console.error('خطأ في تحميل البيانات:', error);
+        }
+    }
+
+    function filterTable() {
+        const input = document.getElementById("freqSearch").value.toLowerCase();
+        const rows = document.querySelectorAll("#freq-container tr");
+        rows.forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+        });
+    }
+
+    loadSiteData();
+</script>
+</body>
+</html>
